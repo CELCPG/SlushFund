@@ -47,7 +47,6 @@ import { AUDITS, HISTORY } from '../src/lib/v2/president-audit-record.ts';
 import { instrumentKind } from '../src/lib/v2/instruments.ts';
 import { MONEY_TYPES } from '../src/lib/v2/money.ts';
 import * as SF from '../src/lib/v2/story-figures.ts';
-import { STORY_RESPONSES } from '../src/data/story-responses.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const APP = join(ROOT, 'src', 'app');
@@ -1532,7 +1531,7 @@ await (async () => {
     const issuerOther = issuerCsv.slice(1).filter((r) => r[srcCol] !== 'executive_trades' && r[srcCol] !== 'congress_trades').length;
     row(`issuer map download has ${issuerWant} rows = the executive_trades and congress_trades rows of issuer_classification (the table holds ${dump.issuers.length}), and no other-officials row`, issuerDl.status === 200 && issuerDl.type.includes('text/csv') && issuerCsv.length - 1 === issuerWant && issuerOther === 0, `${issuerCsv.length - 1} CSV rows, ${issuerOther} rows from other source tables`);
   }
-  // selection line, Our view box, asked lines (hard-coded approved text, so the page cannot drift)
+  // selection line, Our view box (hard-coded approved text, so the page cannot drift); no right-of-reply section (W5)
   {
     // Colin's ruling of 2026-10-23 16:02 EDT (w3-colin-rulings.txt, option a): AW1's allowed sentences R5 and R6, verbatim from the audit file.
     const APPROVED_SELECTION = "SlushFund's founder asked for this story because the President's own disclosure reports list thousands of securities transactions in an account in his name while he was making decisions on war, oil and tariffs that move markets. We lay out what those reports list, day by day, beside what the government did and said, and apply the same yardstick to every member of Congress, of every party, who reported trades in these months.";
@@ -1550,12 +1549,18 @@ await (async () => {
     const want = `Our view ${APPROVED_VIEW.join(' ')} Our report card${APPROVED_CARD_TAIL}`;
     row('Our view box [data-our-view]: label, the four R6 sentences in order (AW1, Colin 16:02 EDT), then the report-card link sentence', !!box && bt === want && JSON.stringify(C.IRAN_WAR_OUR_VIEW_SENTENCES) === JSON.stringify(APPROVED_VIEW) && C.IRAN_WAR_OUR_VIEW_LABEL === 'Our view', bt.slice(0, 120));
     row(`Our view box links "Our report card" to ${GRADE_METHOD_PATH}`, !!box && new RegExp(`<a [^>]*href="${GRADE_METHOD_PATH.replace(/\//g, '\\/')}"[^>]*>Our report card</a>`).test(box.html));
-    row('the Our view box is separate from the reporting: one box, after the method and right-of-reply sections', (() => { const dom = html.replace(/<script[\s\S]*?<\/script>/g, ''); const at = (a) => dom.indexOf(` ${a}`); return dom.split(' data-our-view').length === 2 && at('data-our-view') > at('data-responses') && at('data-our-view') > at('data-downloads'); })());
+    row('the Our view box is separate from the reporting: one box, after the method section', (() => { const dom = html.replace(/<script[\s\S]*?<\/script>/g, ''); const at = (a) => dom.indexOf(` ${a}`); return dom.split(' data-our-view').length === 2 && at('data-our-view') > at('data-downloads'); })());
     row('R6 removed "insider": the Our view box holds neither "insider" nor "illegal", is clean against the whole A7b list, and neither word is anywhere else on the page', (() => {
       return !!box && !/insider|illegal/i.test(norm(bt)) && WORDING_RES.every((r) => !new RegExp(r.re, 'i').test(norm(bt))) && !/insider trading|illegal/i.test(norm(text.replace(bt, '')));
     })());
-    const asked = C.IRAN_WAR_ASKED.map((who) => visibleText(elementWith(html, `data-response="${who.replace(/&/g, '&amp;').replace(/'/g, '&#x27;')}"`)?.html ?? '').trim());
-    row(`asked lines: one per recipient, "We asked ... for comment on ${C.IRAN_WAR_STORY_DATE}"`, C.IRAN_WAR_ASKED.length === 2 && C.IRAN_WAR_ASKED.every((who, i) => asked[i] === C.iranWarAskedLine(who)) && has(C.RESPONSES_INTRO), asked.join(' | ').slice(0, 220));
+    // W5 (Colin 2026-11-20: no letters were sent for this story): the served page must carry no request-for-comment claim.
+    const replyHits = [
+      /asked[\s\S]{0,200}?for comment/i.test(html) && 'asked ... for comment',
+      /Right of reply/i.test(html) && 'Right of reply',
+      html.includes('data-responses') && 'data-responses',
+      /under (?:"|&quot;|&#x27;|“|&ldquo;)Responses/i.test(html) && 'under "Responses"',
+    ].filter(Boolean);
+    row('no right-of-reply section: the served page holds no "asked ... for comment", "Right of reply", data-responses or under "Responses"', replyHits.length === 0, replyHits.join(', ') || 'none');
   }
   // the fixed line: above the chart, in the timeline's text object, again in the limits
   {
@@ -2245,11 +2250,9 @@ await (async () => {
       const gone = lines.filter((x) => !t.includes(x));
       row(`${p} headline, caveats, context line, why-lines, method lines, byline`, gone.length === 0, gone.length ? `missing: ${gone[0].slice(0, 90)}` : '');
       row(`${p} links its matched counterpart`, pg.html.includes(`href="${SF.storyPath(pair.slug)}"`), pair.slug);
-      // Option A: the fixed response line for every company asked, until a verbatim reply is added.
-      for (const c of s.asked) {
-        const reply = STORY_RESPONSES[c.name];
-        row(`${p} response slot for ${c.name}`, reply ? t.includes(`${c.name} replied on ${reply.received}`) : t.includes(SF.askedLine(c.name)), reply ? 'reply printed' : SF.askedLine(c.name));
-      }
+      // W6 (Colin 2026-11-20: no letters were sent): no request-for-comment line and no response section on the served page.
+      const askedHits = ['for comment', 'We asked', 'Response from the companies', 'will add any response'].filter((x) => t.includes(x) || pg.html.includes(x));
+      row(`${p} no "asked for comment" line or response section (W6)`, askedHits.length === 0 && !pg.html.includes('data-response='), askedHits.join(', ') || 'none');
       row(`${p} entity CSV linked as a download`, new RegExp(`href="${SF.ENTITY_CSV_PATH}" download`).test(pg.html), '');
       row(`${p} corrections line and report-an-error link`, t.includes('Corrections to this story') && [...pg.html.matchAll(/<a\b[^>]*data-report-link[^>]*>/g)].some((m) => /href="\/report-an-error(?:\?from=[^"]*)?"/.test(m[0])), '');
       row(`${p} the saved query names this group`, t.includes(`where subject_group = '${s.group}'`), '');
@@ -2278,8 +2281,8 @@ await (async () => {
         row(`${p} Blue Origin Manufacturing and Honeybee are separate lines, not in the totals`, t.includes(SF.AUDITED.bezos.z6) && !pg.html.includes('data-recipient="RAR2RMTVZYX3"'), '');
       }
       if (s.group === 'musk') row(`${p} Starlink Technologies LLC is not presented as a SpaceX entity`, !pg.html.includes('data-recipient="NMSEZBYT6N85"') && t.includes('We do not present Starlink Technologies LLC (Hazleton, Pa.) as a SpaceX entity.'), '');
-      // D12c (A15 fixes). One date constant feeds the byline, the index cards and every "We asked ..." line.
-      row(`${p} byline and asked lines read INVESTIGATIONS_V2_DATE`, SF.STORY_PUBLISHED === SF.INVESTIGATIONS_V2_DATE && SF.ASKED_ON === SF.INVESTIGATIONS_V2_DATE && t.includes(`By ${SF.STORY_BYLINE} · ${SF.INVESTIGATIONS_V2_DATE}`) && s.asked.every((c) => STORY_RESPONSES[c.name] || t.includes(`We asked ${c.name} for comment on ${SF.INVESTIGATIONS_V2_DATE}`)), SF.INVESTIGATIONS_V2_DATE);
+      // D12c (A15 fixes); W6: INVESTIGATIONS_V2_DATE is the publish date only, feeding the byline and the index cards.
+      row(`${p} byline reads INVESTIGATIONS_V2_DATE`, SF.STORY_PUBLISHED === SF.INVESTIGATIONS_V2_DATE && t.includes(`By ${SF.STORY_BYLINE} · ${SF.INVESTIGATIONS_V2_DATE}`), SF.INVESTIGATIONS_V2_DATE);
       row(`${p} prints the G6 "why this subject" text`, t.includes(SF.SELECTION_LINE), 'pending Colin\'s OK');
       const fixedWeak = Object.entries(SF.EVIDENCE_URL_FIX).filter(([uei]) => pg.html.includes(`>${uei}<`));
       row(`${p} entity links for the A15 weak-link UEIs point at the parent's children list`, fixedWeak.every(([, url]) => pg.html.includes(`href="${url}"`)) && !/6d6462ae-83fb|2c023317-2253|0fe6fd21-17e1|9232b26d-789d|06e992bf-a6cf|9d3454b7-7047|bdd9b51c-085d|download\/transactions\/ \(/.test(pg.html), `${fixedWeak.length} UEIs`);

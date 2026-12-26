@@ -10,8 +10,7 @@
  * description), applied in 1eee049 and re-gated at 1,418 requests / 0 failed. Flip discipline: the page refuses to render
  * on production while this is true (page.tsx, the index card, the sitemap and the day route all follow
  * iranWarStoryLive(DRAFT_UNTIL_AW1) in flags.ts); scripts/verify-gates.mjs has rows proving whichever state holds.
- * Set false with the AW2 GO - after the reply letters go out (pre-registration: letters before deploy; IRAN_WAR_STORY_DATE
- * must then be the send date, set via the environment at deploy build time).
+ * Set false with the AW2 GO. IRAN_WAR_STORY_DATE (the publish date in the byline) is set via the environment at deploy build time.
  */
 import type { CongressGroup, Disclosure, FeeCover, GroupTable, IranWarFigures, M3Result, PostingMonth } from './iran-war-core';
 
@@ -66,12 +65,11 @@ export const DRAFT_BANNER = 'Draft: not audited';
 export const DRAFT_BANNER_NOTE = 'The sentences on this page are drafts and have not been audited. The figures are read live from our database. This page is not public.';
 
 /**
- * The date in "We asked ... for comment on <date>". Apex sets it with the IRAN_WAR_STORY_DATE environment variable, on the day the
- * letters are sent and SHOW_IRAN_WAR_STORY=1 goes on. It is its own constant: it does not read INVESTIGATIONS_V2_DATE.
+ * The publish date in the byline (story page and index card), and nothing else. Apex sets it with the IRAN_WAR_STORY_DATE
+ * environment variable at the deploy build. It is its own constant: it does not read INVESTIGATIONS_V2_DATE. Unset, it renders a
+ * visible placeholder, never a guessed date.
  */
-export const IRAN_WAR_STORY_DATE: string = (typeof process !== 'undefined' && process.env.IRAN_WAR_STORY_DATE?.trim()) || '[send date not set]';
-export const iranWarAskedLine = (who: string): string => `We asked ${who} for comment on ${IRAN_WAR_STORY_DATE} and will add any response here.`;
-export const IRAN_WAR_ASKED: readonly string[] = ["the White House Counsel's office", 'the Trump Organization'];
+export const IRAN_WAR_STORY_DATE: string = (typeof process !== 'undefined' && process.env.IRAN_WAR_STORY_DATE?.trim()) || '[publish date not set]';
 
 /** The D15 constants (president-hub-core.ts / president.ts); verify-gates asserts these equal the originals. */
 export const COMPLIANCE_SENTENCE = 'Every report also carries the agency ethics official’s signed opinion that the filer is in compliance with applicable laws and regulations.';
@@ -121,7 +119,7 @@ export const QUALIFIED_TRUST_QUOTES: readonly RuleQuote[] = [
 ];
 export const QUALIFIED_TRUST_FOUND = [
   'In the OGE pages we retrieved (as of Oct 20, 2026) we found model documents and procedures, and no certification of a qualified blind or diversified trust for the President. Those pages do not publish individual certifications, so this is the absence of a finding in what we retrieved, not a finding that none exists.',
-  'Nothing we hold states who decides the trades. If a reply to our questions states it, we print the reply word for word under "Responses".',
+  'Nothing we hold states who decides the trades.',
 ];
 
 // ---------------------------------------------------------------- sections 2 and 3: the windows
@@ -318,4 +316,3 @@ export const DOWNLOADS = {
   issuers: 'The issuer map: every issuer, its group and the evidence for it (CSV)',
 };
 export const chronologyShaLine = (sha: string): string => `sha256 of the chronology file: ${sha}`;
-export const RESPONSES_INTRO = 'We asked for comment before publishing. Replies are printed word for word.';

@@ -273,13 +273,6 @@ export default async function IranWarPage() {
         </StorySection>
       </div>
 
-      <StorySection kicker="Responses" title="Right of reply">
-        <p data-sentence="responses-intro">{C.RESPONSES_INTRO}</p>
-        <ul className="space-y-3" data-responses>
-          {C.IRAN_WAR_ASKED.map((who) => <li key={who} data-response={who}><p>{C.iranWarAskedLine(who)}</p></li>)}
-        </ul>
-      </StorySection>
-
       {/* The "Our view" box: AW1's allowed sentence R6 verbatim, approved by Colin on 2026-10-23 at 16:02 EDT: opinion about policy, visually
           separate from the reporting, no data-sentence figure slots. The short AW1 re-audit checks it before DRAFT_UNTIL_AW1 can fall. */}
       <div id="our-view" className="scroll-mt-6">

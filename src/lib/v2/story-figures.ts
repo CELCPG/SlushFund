@@ -95,11 +95,6 @@ export const dateLine = (retrieved: string): string =>
 
 // ---------------------------------------------------------------- the stories
 
-export interface StoryCompany {
-  /** The name the response line uses ("We asked SpaceX for comment ..."). */
-  name: string;
-}
-
 export interface StoryDef {
   slug: string;
   group: StoryGroup;
@@ -112,8 +107,6 @@ export interface StoryDef {
   /** What the page covers, in the "Why these companies" section. */
   covers: string;
   description: string;
-  /** Companies that were sent a request for comment. */
-  asked: StoryCompany[];
   /** The noun in the reseller caveat. */
   resold: string;
   /** Pre-registration: the date the questions, window, measures and entity rule were written down. */
@@ -137,7 +130,6 @@ export const STORIES: readonly StoryDef[] = [
     covers: "companies tied to Elon Musk: SpaceX (including X Corp., formerly Twitter, Inc., and X.AI LLC, which SpaceX's SEC Exhibit 21.1 lists as subsidiaries), Tesla, Inc., and name searches for xAI, The Boring Company and Neuralink, which found no prime-award recipient with activity in the window",
     tie: 'Elon Musk is chief executive of SpaceX and Tesla, Inc., according to their SEC filings.',
     description: 'What USAspending prime-award records show about federal contract obligations to companies tied to Elon Musk in fiscal years 2024 through 2026, with the records, the method and what the records do not show.',
-    asked: [{ name: 'SpaceX' }, { name: 'Tesla, Inc.' }],
     resold: 'Starlink services bought through a reseller are not counted here',
     preregistered: 'Oct 19, 2026',
   },
@@ -150,7 +142,6 @@ export const STORIES: readonly StoryDef[] = [
     headline: 'Federal contract obligations to companies tied to Michael Bloomberg, fiscal years 2024–2026',
     covers: 'companies tied to Michael Bloomberg: Bloomberg L.P. entities (Bloomberg L.P. is the company co-founded by Michael Bloomberg), plus a name search for Bloomberg Philanthropies',
     description: 'What USAspending prime-award records show about federal contract obligations to companies tied to Michael Bloomberg in fiscal years 2024 through 2026, with the records, the method and what the records do not show.',
-    asked: [{ name: 'Bloomberg L.P.' }],
     resold: 'Bloomberg subscriptions bought through a reseller are not counted here',
     preregistered: 'Oct 19, 2026',
   },
@@ -163,7 +154,6 @@ export const STORIES: readonly StoryDef[] = [
     headline: 'Federal contract obligations to Oracle, fiscal years 2024–2026',
     covers: 'Oracle, the company co-founded by Larry Ellison, including Oracle Health Government Services and the Cerner entities',
     description: 'What USAspending prime-award records show about federal contract obligations to Oracle entities in fiscal years 2024 through 2026, with the records, the method and what the records do not show.',
-    asked: [{ name: 'Oracle' }],
     resold: 'Oracle software bought through a reseller is not counted here',
     preregistered: 'Oct 19, 2026',
   },
@@ -176,7 +166,6 @@ export const STORIES: readonly StoryDef[] = [
     headline: 'Federal contract obligations to Amazon and Blue Origin, fiscal years 2024–2026',
     covers: 'Amazon and Blue Origin, both founded by Jeff Bezos',
     description: 'What USAspending prime-award records show about federal contract obligations to Amazon and Blue Origin entities in fiscal years 2024 through 2026, with the records, the method and what the records do not show.',
-    asked: [{ name: 'Amazon' }, { name: 'Blue Origin' }],
     resold: 'AWS services bought through a reseller are not counted here',
     preregistered: 'Oct 20, 2026',
   },
@@ -194,19 +183,14 @@ export const STORY_PAIRS: readonly (readonly [string, string])[] = [
 export const STORY_KICKER = 'Investigation · Federal contract records';
 export const STORY_BYLINE = 'SlushFund';
 /**
- * The go-live day. Apex sets it once, here or with the INVESTIGATIONS_V2_DATE environment variable, on the day
- * SHOW_INVESTIGATIONS_V2=1 goes on (and the letters are sent): the byline, the index cards and every
- * "We asked [Company] for comment on [date]" line all read this one value.
+ * The publish date only: the byline and the index cards read this one value. Set here or with the INVESTIGATIONS_V2_DATE
+ * environment variable. No request for comment was sent (Colin 2026-11-20), so the stories print no "asked" line.
  */
 export const INVESTIGATIONS_V2_DATE: string = (typeof process !== 'undefined' && process.env.INVESTIGATIONS_V2_DATE?.trim()) || 'Oct 21, 2026';
 /** The byline and index-card date. */
 export const STORY_PUBLISHED = INVESTIGATIONS_V2_DATE;
-/** The date in "We asked [Company] for comment on ...". */
-export const ASKED_ON = INVESTIGATIONS_V2_DATE;
 /** The day the Auditor re-checked the figures (A13b). */
 export const FIGURES_AUDITED = 'Oct 20, 2026';
-
-export const askedLine = (company: string): string => `We asked ${company} for comment on ${ASKED_ON} and will add any response here.`;
 
 export const CAVEAT_OBLIGATIONS = 'Obligations are amounts agencies committed in the period, net of reductions; they are not contract values or payments.';
 export const caveats = (s: StoryDef): string[] => [

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import EmptyState from '@/components/v2/EmptyState';
-import StoryResponse from '@/components/v2/story/Response';
 import { Cite, RailNote, StoryFooter, StoryHeader, StorySection } from '@/components/v2/story/Story';
 import { AwardsTable, FyTable, RecipientTable, StoryFigure } from '@/components/v2/story/StoryTables';
 import { investigationsV2Enabled } from '@/lib/v2/flags';
@@ -296,10 +295,6 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
         </ul>
         <p>{CONTEXT_LINE}</p>
         <p>{NOT_CAUSE_LINE}</p>
-      </StorySection>
-
-      <StorySection kicker="Response" title="Response from the companies">
-        <StoryResponse companies={story.asked} />
       </StorySection>
 
       <section className="border-t border-line py-9 max-md:py-7" aria-labelledby="records">
